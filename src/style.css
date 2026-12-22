@@ -1,0 +1,156 @@
+@font-face{font-family:Neucha;src:url(fonts/neucha-cyrillic.woff2) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-display:swap}
+@font-face{font-family:Neucha;src:url(fonts/neucha-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F;font-display:swap}
+@font-face{font-family:"Golos Text";src:url(fonts/golos-cyrillic.woff2) format("woff2");font-weight:400 900;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;font-display:swap}
+@font-face{font-family:"Golos Text";src:url(fonts/golos-latin.woff2) format("woff2");font-weight:400 900;unicode-range:U+0000-00FF,U+2000-206F,U+2212,U+21BA-21BB;font-display:swap}
+:root{--asphalt:#3a3e42;--deep:#26292c;--curb:#dcd6c8;--curb-2:#c6bfae;--paper:#efe9da;--ink:#26292c;--ink-2:#545047;--yellow:#ffd84d;--chalk:#f6f2e7;--line:#b0a995}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--asphalt);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,sans-serif}
+h1,h2{font-family:Neucha,cursive;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+p{margin:0}
+a{color:inherit}
+:focus-visible{outline:3px solid #0c639f;outline-offset:2px}
+.hero :focus-visible,.stage :focus-visible{outline-color:var(--yellow)}
+canvas:focus{outline:none}
+canvas:focus-visible{outline:3px solid var(--yellow);outline-offset:-3px}
+
+.btn{font:600 16px/1.2 "Golos Text",system-ui,sans-serif;min-height:46px;padding:10px 16px;border:1.5px solid var(--ink);border-radius:5px;background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center;touch-action:manipulation}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.primary{background:var(--yellow);border-color:var(--yellow);color:#26292c}
+.btn.chalk{border-color:var(--chalk);color:var(--chalk);background:rgba(38,41,44,.55)}
+.btn.plain{border-color:transparent;text-decoration:underline;text-underline-offset:3px;padding-inline:8px}
+.btn.small{min-height:44px;padding:6px 12px;font-size:15px}
+.btn.icon{width:46px;padding:0}
+.btn.icon svg{width:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(hover:hover){.btn:not(:disabled):hover{filter:brightness(.94)}.btn.chalk:hover{background:var(--deep)}}
+
+/* главная */
+.hero{position:relative;min-height:min(calc(94svh - 62px),820px);display:flex;align-items:flex-end;overflow:hidden}
+#heroCanvas{position:absolute;inset:0;width:100%;height:100%}
+.hero-text{position:relative;width:100%;padding:64px 20px 26px;color:var(--chalk);background:linear-gradient(transparent,rgba(38,41,44,.93) 34%)}
+.hero-text h1{font-size:clamp(46px,13vw,92px);color:var(--yellow);margin-bottom:10px}
+.hero-text p{max-width:34em;font-size:18px}
+.hero-buttons{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.slab{background:var(--curb);padding:30px 20px;border-top:7px solid var(--curb-2)}
+.slab>*{max-width:760px;margin-inline:auto}
+.slab h2{font-size:32px;margin-bottom:14px}
+.how{padding-left:1.3em;margin-block:0 16px}
+.how li+li{margin-top:10px}
+.how li::marker{font-family:Neucha;font-size:1.3em}
+.note{font-size:14px;color:var(--ink-2)}
+.foot{font-size:14px;padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+.foot p+p{margin-top:8px}
+.foot p>a{display:inline-block;padding-block:4px}
+#mineList{list-style:none;padding:0;margin-block:0;display:grid;gap:10px}
+#mineList li{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#mineList span{flex:1;min-width:150px}
+#mineList small{display:block;color:var(--ink-2)}
+
+/* реклама: видна сразу, но действие остаётся за жёлтой кнопкой */
+.ad{display:flex;align-items:center;gap:12px;background:var(--deep);color:var(--chalk);padding:9px 14px}
+.ad img{height:42px;width:auto;flex:none}
+.ad p{flex:1;min-width:0;line-height:1.25;font-size:14px}
+.ad b{font-size:18px;font-weight:800}
+.ad small{font-size:12px;color:#cfcabd;margin-left:4px}
+.ad span{display:block}
+.ad .btn{background:var(--chalk);border-color:var(--chalk);color:var(--ink);min-height:44px;padding:8px 14px;font-size:15px}
+.foot .ad,.result .ad{border-radius:6px}
+.foot .ad{margin-bottom:16px;padding:14px}
+.ad.big{margin:12px 10px 14px;padding:14px}
+.ad.big img{height:64px}
+.ad.big b{font-size:21px}
+@media(min-width:860px){.ad.strip{justify-content:center;padding-block:11px}.ad.strip p{flex:0 1 auto;font-size:16px}.ad.strip b{font-size:21px}}
+
+/* рабочие экраны */
+.app{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.app[hidden]{display:none}
+.bar{display:flex;align-items:center;gap:6px;background:var(--curb);padding:5px 8px;padding-top:calc(5px + env(safe-area-inset-top))}
+.bar .icon{border-color:transparent}
+.grow{flex:1}
+.stage{position:relative;flex:1;min-height:0}
+#board{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+#board.hand{cursor:grab}
+.ask{position:absolute;left:10px;right:10px;top:10px;max-width:560px;margin-inline:auto;background:var(--deep);color:var(--chalk);border-radius:6px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between}
+.ask>span:first-child{font:24px/1.15 Neucha,cursive;flex:1 1 190px}
+.ask .btn{color:var(--chalk);border-color:#8b8f92}
+.ask-buttons{display:flex;gap:8px;flex-wrap:wrap}
+.selbar{position:absolute;left:10px;right:10px;bottom:10px;display:flex;justify-content:center;flex-wrap:wrap;gap:6px;pointer-events:none}
+.selbar button{pointer-events:auto;min-width:46px;min-height:46px;border:0;border-radius:5px;background:var(--curb);color:var(--ink);font:600 15px "Golos Text",sans-serif;padding:0 11px;cursor:pointer}
+.tray{background:var(--curb);border-top:5px solid var(--curb-2);padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
+.tools{display:flex;gap:4px;overflow-x:auto;padding:0 8px 8px;scrollbar-width:thin}
+.stamps{display:flex;gap:4px}
+.split{flex:0 0 1px;background:var(--line);margin:6px 4px}
+.tool{flex:0 0 auto;min-width:66px;height:68px;border:0;border-radius:5px;background:transparent;color:var(--ink);font:500 13px/1.1 "Golos Text",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:6px 5px;cursor:pointer;touch-action:manipulation}
+.tool svg{width:38px;height:34px;fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.tool[aria-pressed=true]{background:var(--asphalt);color:var(--yellow)}
+.next{display:flex;gap:8px;padding:0 10px}
+.next .btn{flex:1;padding-inline:8px}
+
+/* сравнение */
+.split-view{flex:1;min-height:0;display:flex;flex-direction:column}
+#sketch{flex:0 0 34%;width:100%;min-width:0;min-height:0;display:block;cursor:pointer;touch-action:manipulation}
+.side{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;background:var(--curb);position:relative}
+#search{padding:8px 10px 0;position:relative;z-index:5}
+#search label{font-size:13px;color:var(--ink-2)}
+#search>div{display:flex;gap:8px}
+input[type=search],.field input{font:16px "Golos Text",sans-serif;min-height:46px;width:100%;min-width:0;border:1.5px solid var(--ink-2);border-radius:5px;background:#fbf8f0;color:var(--ink);padding:8px 12px}
+::placeholder{color:#716b5d;opacity:1}
+#found{position:absolute;left:10px;right:10px;top:100%;margin:4px 0 0;padding:0;list-style:none;background:#fbf8f0;border:1.5px solid var(--ink-2);border-radius:5px;max-height:240px;overflow:auto}
+#found button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--curb-2);background:none;color:inherit;font:15px/1.35 "Golos Text",sans-serif;padding:11px 12px;cursor:pointer}
+#found p{padding:11px 12px}
+.prompt{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;justify-content:space-between;padding:6px 10px;min-height:56px}
+.prompt>span:first-child{font:22px/1.15 Neucha,cursive;flex:1 1 170px}
+.pane{position:relative;flex:1;min-height:0;overflow:hidden;background:var(--paper)}
+#map{position:absolute!important;inset:0}
+#overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.maplibregl-ctrl-group button{width:42px!important;height:42px!important}
+.maplibregl-ctrl-attrib{font-size:11px!important;background:rgba(255,255,255,.88)!important}
+.pin{background:var(--yellow);color:#26292c;border:2px solid #26292c;border-radius:50% 50% 50% 0;width:34px;height:34px;font:700 15px/30px "Golos Text",sans-serif;text-align:center;cursor:grab}
+.fail{position:absolute;inset:0;z-index:4;background:var(--paper);display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;padding:20px;text-align:center}
+.result{display:none;overflow:auto;padding:4px 0 calc(12px + env(safe-area-inset-bottom))}
+#compare.done #sketch,#compare.done #search,#compare.done .prompt,#compare.done #pinUndo,#compare.done #toResult{display:none}
+#compare.done .result{display:block;flex:0 0 auto;max-height:56%}
+.slider{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:6px 12px;font-weight:600;font-size:14px;line-height:1.15;position:sticky;top:-4px;background:var(--curb)}
+.slider span{max-width:92px}
+.slider input{width:100%;height:44px;margin:0;accent-color:#26292c;cursor:pointer;touch-action:pan-y}
+#lines,#linesMore{margin:4px 0 10px;padding:0 14px;list-style:none;display:grid;gap:8px}
+#lines li,#linesMore li{border-left:0;font-size:15.5px;line-height:1.4}
+#lines li:first-child{font-weight:600}
+.result .note{padding:0 14px 12px}
+
+dialog{border:0;border-radius:8px;background:var(--curb);color:var(--ink);padding:20px;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
+dialog::backdrop{background:rgba(20,22,24,.7)}
+dialog h2{font-size:32px;margin-bottom:10px}
+.field{display:block;font-weight:600;margin-top:14px}
+.field input{margin-top:4px;font-weight:400}
+.check{display:flex;gap:12px;margin-top:14px;font-size:15px;line-height:1.4;cursor:pointer;min-height:44px}
+.check input{flex:0 0 24px;height:24px;margin:0;accent-color:#26292c}
+dialog .note{margin-top:12px;min-height:1.5em}
+.stack{display:grid;gap:8px;margin-top:14px}
+dialog>.plain{margin-top:6px;width:100%}
+#cardImg{display:block;width:auto;max-width:100%;height:auto;max-height:46dvh;margin:0 auto;background:var(--asphalt)}
+#toast{position:fixed;left:50%;bottom:150px;transform:translate(-50%,12px);max-width:calc(100vw - 32px);width:max-content;background:var(--deep);color:var(--chalk);border-radius:6px;padding:12px 16px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media(min-width:860px){
+  .hero-text{padding:90px max(40px,calc(50vw - 560px)) 44px;background:linear-gradient(90deg,rgba(38,41,44,.95) 30%,transparent 52%);position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center}
+  .hero-text>*{max-width:min(440px,38vw)}
+  .hero-text h1{font-size:clamp(56px,6vw,84px)}
+  .hero-text p{font-size:20px}
+  .tools{justify-content:center}
+  .next{max-width:560px;margin-inline:auto}
+  .split-view{flex-direction:row}
+  #sketch{flex:0 0 42%;height:100%}
+  #compare.done .side{flex-direction:row}
+  #compare.done .result{order:2;flex:0 0 380px;max-height:none;padding-top:20px}
+  .slider{margin-bottom:12px}
+  #lines,#linesMore{font-size:17px;gap:14px}
+  .ad.big{flex-wrap:wrap;padding:18px}
+  .ad.big b{font-size:25px}
+  .ad.big p{font-size:16px}
+  .ad.big .btn{flex:1 1 100%}
+}
+@media(max-height:560px){.tool svg{height:22px}.tool{height:50px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

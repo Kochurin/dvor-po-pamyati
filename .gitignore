@@ -1,0 +1,8 @@
+node_modules/
+dist/
+zapusk/
+graphify-out/
+.env*
+*.log
+shots/
+__pycache__/

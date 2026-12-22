@@ -1,0 +1,28 @@
+import { build } from 'esbuild';
+import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+
+const nm = 'node_modules/';
+await rm('dist', { recursive: true, force: true });
+await mkdir('dist/fonts', { recursive: true });
+await mkdir('dist/vendor');
+await cp('public', 'dist', { recursive: true });
+const out = await build({ entryPoints: ['src/main.js'], bundle: true, minify: true, format: 'esm', target: ['es2022', 'safari16'], write: false });
+const js = out.outputFiles[0].text;
+const css = (await build({ entryPoints: ['src/style.css'], minify: true, write: false, external: ['*.woff2'], bundle: true })).outputFiles[0].text;
+const v = createHash('sha256').update(js + css).digest('hex').slice(0, 10);
+await writeFile('dist/app.js', js);
+await writeFile('dist/style.css', css);
+await writeFile('dist/index.html', (await readFile('src/index.html', 'utf8')).replaceAll('__V__', v));
+const G = nm + '@fontsource-variable/golos-text/', N = nm + '@fontsource/neucha/', M = nm + 'maplibre-gl/';
+await cp(N + 'files/neucha-cyrillic-400-normal.woff2', 'dist/fonts/neucha-cyrillic.woff2');
+await cp(N + 'files/neucha-latin-400-normal.woff2', 'dist/fonts/neucha-latin.woff2');
+await cp(G + 'files/golos-text-cyrillic-wght-normal.woff2', 'dist/fonts/golos-cyrillic.woff2');
+await cp(G + 'files/golos-text-latin-wght-normal.woff2', 'dist/fonts/golos-latin.woff2');
+await cp(M + 'dist/maplibre-gl.css', 'dist/vendor/maplibre-gl.css');
+await writeFile('dist/vendor/maplibre-gl.js', (await readFile(M + 'dist/maplibre-gl.js', 'utf8')).replace(/\n?\/\/# sourceMappingURL=.*/, ''));
+const parts = [['Двор по памяти (MIT)', 'LICENSE'], ['MapLibre GL JS', M + 'LICENSE.txt'], ['Шрифт Neucha', N + 'LICENSE'], ['Шрифт Golos Text', G + 'LICENSE']];
+let text = 'Данные карты: © OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright\nСхема тайлов: © OpenMapTiles, https://www.openmaptiles.org/\nТайлы: OpenFreeMap, https://openfreemap.org\nПоиск: Nominatim, https://nominatim.org\n';
+for (const [t, f] of parts) text += `\n\n===== ${t} =====\n\n${await readFile(f, 'utf8')}`;
+await writeFile('dist/licenses.txt', '\ufeff' + text);
+console.log(`dist готов, версия ${v}, app.js ${Math.round(js.length / 1024)} КБ`);

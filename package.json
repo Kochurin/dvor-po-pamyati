@@ -1,0 +1,17 @@
+{
+  "name": "dvor-po-pamyati",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/golos-text": "5.3.1",
+    "@fontsource/neucha": "5.3.1",
+    "maplibre-gl": "5.24.1"
+  },
+  "devDependencies": { "esbuild": "0.28.1" }
+}

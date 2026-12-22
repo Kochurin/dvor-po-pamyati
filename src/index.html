@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Двор по памяти: нарисуй двор детства и сравни с картой</title>
+<meta name="description" content="Нарисуй мелом двор своего детства, положи рисунок на настоящую карту и посмотри, что память исказила. Бесплатно, без регистрации, рисунок остаётся в браузере.">
+<link rel="canonical" href="https://kochurin.github.io/dvor-po-pamyati/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Двор по памяти">
+<meta property="og:description" content="Нарисуй двор своего детства и сравни с настоящей картой.">
+<meta property="og:url" content="https://kochurin.github.io/dvor-po-pamyati/">
+<meta property="og:image" content="https://kochurin.github.io/dvor-po-pamyati/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#3a3e42">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preload" href="fonts/neucha-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=__V__">
+</head>
+<body>
+<noscript>Для рисования нужен JavaScript.</noscript>
+
+<main id="home" class="screen">
+  <aside class="ad strip" data-ad hidden aria-label="Реклама"><img src="skyrim.png" alt="" width="148" height="240"><p><b>SkyrimVPN</b> <small>Реклама</small><span>3 дня бесплатно в Telegram</span></p><a class="btn" data-ad-link target="_blank" rel="noopener sponsored">Попробовать</a></aside>
+  <section class="hero">
+    <canvas id="heroCanvas" aria-hidden="true"></canvas>
+    <div class="hero-text">
+      <h1>Двор по памяти</h1>
+      <p>Нарисуй двор своего детства. Потом положи рисунок на карту и посмотри, что память сдвинула.</p>
+      <div class="hero-buttons">
+        <button id="startBtn" class="btn primary">Нарисовать свой двор</button>
+        <button id="exampleBtn" class="btn chalk">Посмотреть пример</button>
+      </div>
+    </div>
+  </section>
+  <section id="mine" class="slab" hidden>
+    <h2>Мои дворы</h2>
+    <ul id="mineList"></ul>
+  </section>
+  <section class="slab">
+    <h2>Как это устроено</h2>
+    <ol class="how">
+      <li>Отвечаешь на вопросы вроде «где были качели?» и тыкаешь пальцем в асфальт. Дорожки рисуешь мелом. Уметь рисовать не надо.</li>
+      <li>Находишь двор на карте и отмечаешь две или три знакомые точки. Рисунок ложится сверху.</li>
+      <li>Двигаешь ползунок и видишь, что было ближе, а что дальше. Можно сохранить карточку или отправить рисунок тому, с кем вы там бегали.</li>
+    </ol>
+    <p class="note">Рисунок хранится в этом браузере. Карта приходит с OpenFreeMap, поиск адреса уходит в OpenStreetMap, когда нажмёшь «Найти». Больше ничего никуда не отправляется.</p>
+  </section>
+  <footer class="slab foot">
+    <aside class="ad " data-ad hidden aria-label="Реклама"><img src="skyrim.png" alt="" width="148" height="240"><p><b>SkyrimVPN</b> <small>Реклама</small><span>Этот проект сделали в SkyrimVPN. 3 дня бесплатно в Telegram</span></p><a class="btn" data-ad-link target="_blank" rel="noopener sponsored">Попробовать</a></aside>
+    <p><a id="repo" target="_blank" rel="noopener">Код на GitHub</a> · карта © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>, <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · <a href="licenses.txt" target="_blank">лицензии</a></p>
+  </footer>
+</main>
+
+<main id="draw" class="screen app" hidden>
+  <header class="bar">
+    <button class="btn plain back" data-home>На главную</button>
+    <span class="grow"></span>
+    <button id="undo" class="btn icon" aria-label="Отменить" title="Отменить (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 5L4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3"/></svg></button>
+    <button id="redo" class="btn icon" aria-label="Вернуть" title="Вернуть (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="M15 5l5 5-5 5M20 10H10a6 6 0 0 0 0 12h3"/></svg></button>
+    <button id="fitAll" class="btn icon" aria-label="Показать весь рисунок" title="Показать весь рисунок"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+  </header>
+  <div class="stage">
+    <canvas id="board" tabindex="0" aria-label="Асфальт для рисования. Выбери значок внизу и нажми сюда. Стрелки двигают выбранный значок, Delete убирает."></canvas>
+    <div id="ask" class="ask" role="status">
+      <span id="askText"></span>
+      <span class="ask-buttons"><button id="askSkip" class="btn small">Не было</button><button id="askEnd" class="btn small">Хватит вопросов</button></span>
+    </div>
+    <div id="selBar" class="selbar" hidden role="toolbar" aria-label="Выбранный значок">
+      <button data-do="left" aria-label="Повернуть влево">↺</button><button data-do="right" aria-label="Повернуть вправо">↻</button>
+      <button data-do="less" aria-label="Меньше">−</button><button data-do="more" aria-label="Больше">+</button>
+      <button data-do="short" class="stretch">Короче</button><button data-do="long" class="stretch">Длиннее</button>
+      <button data-do="label" class="notline">Подписать</button><button data-do="del">Убрать</button>
+    </div>
+  </div>
+  <div class="tray">
+    <div class="tools" role="toolbar" aria-label="Инструменты">
+      <button id="toolChalk" class="tool" aria-pressed="true"><svg viewBox="-50 -50 100 100"><path d="M-34 34L-26 10L20 -36L36 -20L-10 26ZM-26 10L-10 26"/></svg><span>Мел</span></button>
+      <button id="toolHand" class="tool" aria-pressed="false"><svg viewBox="-50 -50 100 100"><path d="M0 -40V40M-40 0H40M-10 -30L0 -40L10 -30M-10 30L0 40L10 30M-30 -10L-40 0L-30 10M30 -10L40 0L30 10"/></svg><span>Двигать</span></button>
+      <i class="split"></i>
+      <span id="stamps" class="stamps"></span>
+    </div>
+    <div class="next">
+      <button id="toShare" class="btn">Отправить другу</button>
+      <button id="toCompare" class="btn primary">Сравнить с картой</button>
+    </div>
+  </div>
+</main>
+
+<main id="compare" class="screen app" hidden>
+  <header class="bar">
+    <button id="compareBack" class="btn plain back">К рисунку</button>
+    <span class="grow"></span>
+    <button id="pinUndo" class="btn plain">Убрать точку</button>
+    <button id="toResult" class="btn primary" disabled>Наложить</button>
+  </header>
+  <div class="split-view">
+    <canvas id="sketch" aria-label="Твой рисунок. Нажми на значок, чтобы выбрать его."></canvas>
+    <div class="side">
+      <form id="search" role="search">
+        <label for="q">Город и улица</label>
+        <div><input id="q" type="search" autocomplete="off" enterkeyhint="search" maxlength="120" placeholder="Например: Тверь, улица Склизкова"><button class="btn">Найти</button></div>
+        <ul id="found" hidden></ul>
+      </form>
+      <div class="prompt" role="status"><span id="pinText"></span><span class="ask-buttons"><button id="pinMissing" class="btn small">Нет на карте</button><button id="pinSkip" class="btn small">Дальше</button></span></div>
+      <div id="pane" class="pane"><div id="map"></div><canvas id="overlay" hidden aria-hidden="true"></canvas><div id="mapFail" class="fail" hidden><p>Карта не загрузилась. Рисунок цел, он сохранён.</p><button id="mapRetry" class="btn primary">Попробовать ещё раз</button></div></div>
+      <div class="result">
+        <label class="slider"><span>Как помню</span><input id="slider" type="range" min="0" max="100" value="0" aria-label="Как помню или как на самом деле"><span>Как на самом деле</span></label>
+        <ul id="lines"></ul>
+        <div class="next" id="resultButtons">
+          <button id="toShare2" class="btn">Отправить другу</button>
+          <button id="toCard" class="btn primary">Сохранить карточку</button>
+        </div>
+        <div class="next" id="exampleButtons" hidden><button id="ownBtn" class="btn primary">Нарисовать свой двор</button></div>
+        <aside class="ad big" data-ad hidden aria-label="Реклама"><img src="skyrim.png" alt="" width="148" height="240"><p><b>SkyrimVPN</b> <small>Реклама</small><span>3 дня бесплатно в Telegram, минимум 3 устройства</span></p><a class="btn" data-ad-link target="_blank" rel="noopener sponsored">Попробовать</a></aside>
+        <ul id="linesMore"></ul>
+        <p class="note" id="resultNote"></p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<dialog id="shareDlg" aria-labelledby="shareH">
+  <h2 id="shareH">Дорисуйте вместе</h2>
+  <p>Рисунок целиком зашит в ссылку. Друг добавит своё мелом другого цвета и отправит обратно.</p>
+  <label class="field">Как тебя подписать<input id="author" maxlength="16" autocomplete="nickname" placeholder="можно пропустить"></label>
+  <label class="check" id="placeRow"><input id="withPlace" type="checkbox"><span>Добавить в ссылку место на карте. Любой, у кого она окажется, узнает, где этот двор.</span></label>
+  <p id="linkInfo" class="note" role="status"></p>
+  <div class="stack"><a id="shareTg" class="btn primary" target="_blank" rel="noopener">Отправить в Telegram</a><button id="shareCopy" class="btn">Скопировать ссылку</button><button id="shareSys" class="btn" hidden>Другое приложение</button></div>
+  <button class="btn plain" data-close>Закрыть</button>
+</dialog>
+
+<dialog id="cardDlg" aria-labelledby="cardH">
+  <h2 id="cardH">Карточка</h2>
+  <img id="cardImg" alt="Карточка: двор как я помню и как на самом деле" width="1080" height="1350">
+  <label class="field">Заголовок<input id="cardTitle" maxlength="40" placeholder="Как я помню двор"></label>
+  <label class="check" id="mapRow"><input id="withMap" type="checkbox"><span>Показать карту. По названиям улиц и номерам домов место можно узнать.</span></label>
+  <p id="cardInfo" class="note" role="status"></p>
+  <div class="stack"><a id="cardSave" class="btn primary" download="dvor-po-pamyati.png">Скачать картинку</a><button id="cardShare" class="btn" hidden>Поделиться картинкой</button></div>
+  <button class="btn plain" data-close>Закрыть</button>
+</dialog>
+
+<dialog id="textDlg" aria-labelledby="textH">
+  <form method="dialog">
+    <h2 id="textH">Подпись</h2>
+    <label class="field">Что написать<input id="textInput" maxlength="40" autocomplete="off" placeholder="дом Саши, горка, злая собака"></label>
+    <div class="stack"><button value="ok" class="btn primary">Написать</button><button value="no" class="btn plain" formnovalidate>Отмена</button></div>
+  </form>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="app.js?v=__V__"></script>
+</body>
+</html>
