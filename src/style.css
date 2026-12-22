@@ -136,7 +136,7 @@ dialog>.plain{margin-top:6px;width:100%}
 
 @media(min-width:860px){
   .hero-text{padding:90px max(40px,calc(50vw - 560px)) 44px;background:linear-gradient(90deg,rgba(38,41,44,.95) 30%,transparent 52%);position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center}
-  .hero-text>*{max-width:min(440px,38vw)}
+  .hero-text>*,.hero-text>p{max-width:min(440px,38vw)}
   .hero-text h1{font-size:clamp(56px,6vw,84px)}
   .hero-text p{font-size:20px}
   .tools{justify-content:center}
